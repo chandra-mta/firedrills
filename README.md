@@ -1,46 +1,38 @@
-##########
-Firedrills
-##########
+# Firedrills
 
 This **firedrills** repository contains the scripts for testing automated emails from the chandra MTA team's users to email distribution groups.
 These script are built as minimally as possible and are typically run via a scheduled cronjob to replicate automated MTA scripts.
 
-Procedure
-=========
+## Procedure
 
-Pre-Contact
------------
+### Pre-Contact
 
-MTA prefers to test the occ_red_alert@ipa in conjunction with replan_alerts@ipa, however we don’t have access to this email group. Contact David Jones, Jason Araujo and/or Chris Eagan with an alert schedule to request that they send out the occ_red_alert@ipa test at a requested time.
+MTA prefers to test the occ_red_alert@ipa in conjunction with replan_alerts@ipa, however we don’t have access to this email group. Contact David Jones, Jason Araujo and/or Ken Kohls with an alert schedule to request that they send out the occ_red_alert@ipa test at a requested time.
 
-Schedule
---------
+### Schedule
 
 Typically alerts are tested at the start of the workday on a Friday. You can find example schedules in the crontab of mta@boba-v. The firedrill scripts will automatically send the test emails, they just need to be scheduled into the crontab.
 
+```
+# Crontab for mta@boba-v
+# Dec 8, 09:15-09:50am, @ipa, @cfa, occ (JasonA, 09:45), replan_alerts
+15 9 8 12 * cd /data/mta4/www/Snapshot; ./firedrill_cfa_red.pl
+20 9 8 12 * cd /data/mta4/www/Snapshot; ./firedrill_cfa_yellow.pl
+25 9 8 12 * cd /data/mta4/www/Snapshot; ./firedrill_cfa_safemode.pl
+30 9 8 12 * cd /data/mta4/www/Snapshot; ./firedrill_ipa_red.pl
+35 9 8 12 * cd /data/mta4/www/Snapshot; ./firedrill_ipa_yellow.pl
+40 9 8 12 * cd /data/mta4/www/Snapshot; ./firedrill_ipa_safemode.pl
+50 9 8 12 * cd /data/mta4/www/Snapshot; ./firedrill_replan_alerts.pl
+```
 
-.. code-block:: sh
-
-  # Crontab for mta@boba-v
-  # Dec 8, 09:15-09:50am, @ipa, @cfa, occ (JasonA, 09:45), replan_alerts
-  15 9 8 12 * cd /data/mta4/www/Snapshot; ./firedrill_cfa_red.pl
-  20 9 8 12 * cd /data/mta4/www/Snapshot; ./firedrill_cfa_yellow.pl
-  25 9 8 12 * cd /data/mta4/www/Snapshot; ./firedrill_cfa_safemode.pl
-  30 9 8 12 * cd /data/mta4/www/Snapshot; ./firedrill_ipa_red.pl
-  35 9 8 12 * cd /data/mta4/www/Snapshot; ./firedrill_ipa_yellow.pl
-  40 9 8 12 * cd /data/mta4/www/Snapshot; ./firedrill_ipa_safemode.pl
-  50 9 8 12 * cd /data/mta4/www/Snapshot; ./firedrill_replan_alerts.pl
-
-Inform sot_yellow_alert of Test
--------------------------------
+### Inform sot_yellow_alert of Test
 
 To prepare people for the test, inform them by sending an email to the sot_yellow_alert@cfa.harvard.edu google group. This will automatically open an Opsgenie alert as well, but since this alert is meant to be informational, change the priority from P2(High) to P5(informational), mark it as Acked, and Closed so that it’s not kept around as a real alert for everyone. You may also create the notification in Opsgenie directly, btu be sure to mark ALL_USERS as the recipient and 
 
 It’s also worthwhile to send a reminder email the day before the test as well as remind people during the 9:00 am standup morning meeting.
 
 
-Example Email
-^^^^^^^^^^^^^
+### Example Email
 TO: sot_yellow_alert@cfa.harvard.edu
 
 Subject: [sot_yellow_alert] MTA alert testing Friday 12/08/23, 9:15 am - 9:50 am
