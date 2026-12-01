@@ -1,13 +1,21 @@
 # Firedrills
 
+**Last Updated:** 2026-12-01
+
 This **firedrills** repository contains the scripts for testing automated emails from the chandra MTA team's users to email distribution groups.
 These script are built as minimally as possible and are typically run via a scheduled cronjob to replicate automated MTA scripts.
 
+For redundancy, two email services are used with equivalent email distribution lists. The CFA server and distribution lists are associated with Google.
+The IPA server and distribution lists are hosted by the OCC and are copies of the distribution lists associated with the CFA mail server. All of these lists are tied to the ALRMNS alert managment software service (OpsGenie)
+
+The FST team (fst@ipa.harvard.edu) and/or Mark Zytkovicz (markz@ipa.cfa.harvard.edu) are responsible for maintaining the email lists.
+Additionally, the ARLMNS team (David Jones, Jason Araujo, and ken Kohls) should be make aware of our test of the alert schedule. The ARLMNS team previously handled the test emails to the `occ_red_alert@ipa.harvard.edu` list.
+
+Note that not all firedrills are run every time we have a test, just the distributions of interest. Standard procedure is to run them all but examples exist where we opt only to run a few.
+
+Periodically, we may run the `firedrill_cfa_ace.pl` script to test distribution for the ACE alert list, but this is less frequent.
+
 ## Procedure
-
-### Pre-Contact
-
-MTA prefers to test the occ_red_alert@ipa in conjunction with replan_alerts@ipa, however we don’t have access to this email group. Contact David Jones, Jason Araujo and/or Ken Kohls with an alert schedule to request that they send out the occ_red_alert@ipa test at a requested time.
 
 ### Schedule
 
@@ -15,19 +23,20 @@ Typically alerts are tested at the start of the workday on a Friday. You can fin
 
 ```
 # Crontab for mta@boba-v
-# Dec 8, 09:15-09:50am, @ipa, @cfa, occ (JasonA, 09:45), replan_alerts
-15 9 8 12 * cd /data/mta4/www/Snapshot; ./firedrill_cfa_red.pl
-20 9 8 12 * cd /data/mta4/www/Snapshot; ./firedrill_cfa_yellow.pl
-25 9 8 12 * cd /data/mta4/www/Snapshot; ./firedrill_cfa_safemode.pl
-30 9 8 12 * cd /data/mta4/www/Snapshot; ./firedrill_ipa_red.pl
-35 9 8 12 * cd /data/mta4/www/Snapshot; ./firedrill_ipa_yellow.pl
-40 9 8 12 * cd /data/mta4/www/Snapshot; ./firedrill_ipa_safemode.pl
-50 9 8 12 * cd /data/mta4/www/Snapshot; ./firedrill_replan_alerts.pl
+#: Firedrills (Example) Dec 2, 2026 9:15 am - 9:50 am
+#15 9 2 12 * /data/mta4/Script/firedrills/firedrill_cfa_red.pl
+#20 9 2 12 * /data/mta4/Script/firedrills/firedrill_cfa_yellow.pl
+#25 9 2 12 * /data/mta4/Script/firedrills/firedrill_cfa_safemode.pl
+#30 9 2 12 * /data/mta4/Script/firedrills/firedrill_ipa_red.pl
+#35 9 2 12 * /data/mta4/Script/firedrills/firedrill_ipa_yellow.pl
+#40 9 2 12 * /data/mta4/Script/firedrills/firedrill_ipa_safemode.pl
+#45 9 2 12 * /data/mta4/Script/firedrills/firedrill_ipa_occ_red.pl
+#50 9 2 12 * /data/mta4/Script/firedrills/firedrill_cfa_replan_alerts.pl
 ```
 
 ### Inform sot_yellow_alert of Test
 
-To prepare people for the test, inform them by sending an email to the sot_yellow_alert@cfa.harvard.edu google group. This will automatically open an Opsgenie alert as well, but since this alert is meant to be informational, change the priority from P2(High) to P5(informational), mark it as Acked, and Closed so that it’s not kept around as a real alert for everyone. You may also create the notification in Opsgenie directly, btu be sure to mark ALL_USERS as the recipient and 
+To prepare people for the test, inform them by sending an email to the sot_yellow_alert@cfa.harvard.edu google group. This will automatically open an Opsgenie alert as well, but since this alert is meant to be informational, change the priority from P2(High) to P5(informational), mark it as Acked, and Closed so that it’s not kept around as a real alert for everyone. You may also create the notification in Opsgenie directly, btu be sure to mark ALL_USERS as the recipient.
 
 It’s also worthwhile to send a reminder email the day before the test as well as remind people during the 9:00 am standup morning meeting.
 
