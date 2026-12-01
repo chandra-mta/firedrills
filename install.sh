@@ -5,6 +5,8 @@ set -euo pipefail
 
 #: Set and change to the source code directory
 SOURCE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Expand relative paths to absolute paths
+SOURCE_DIR="$(realpath -m "${SOURCE_DIR}")"
 
 # Set the version variables
 source "$SOURCE_DIR/version.conf"
