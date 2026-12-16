@@ -28,7 +28,6 @@ Typically alerts are tested at the start of the workday on a Friday. The firedri
 ENV_FLIGHT=/proj/sot/ska3/flight
 
 #: Firedrills (The first Friday of the month every two months)
-#: Firedrills (The first Friday of the month every two months)
 15 9 1-7 2,4,6,8,10,12 * [ "$(date +\%u)" -eq 5 ] && /data/mta4/Script/firedrills/firedrill_cfa_red.pl
 20 9 1-7 2,4,6,8,10,12 * [ "$(date +\%u)" -eq 5 ] && /data/mta4/Script/firedrills/firedrill_cfa_yellow.pl
 25 9 1-7 2,4,6,8,10,12 * [ "$(date +\%u)" -eq 5 ] && /data/mta4/Script/firedrills/firedrill_cfa_safemode.pl
