@@ -37,7 +37,7 @@ ENV_FLIGHT=/proj/sot/ska3/flight
 45 9 1-7 2,4,6,8,10,12 * [ "$(date +\%u)" -eq 5 ] && /data/mta4/Script/firedrills/firedrill_ipa_occ_red.pl
 50 9 1-7 2,4,6,8,10,12 * [ "$(date +\%u)" -eq 5 ] && /data/mta4/Script/firedrills/firedrill_cfa_replan_alerts.pl
 #: Firedrill reminder to sot_yellow_alert (runs every Monday; the script only sends during a firedrill week)
-0 9 * * 1 ${ENV_FLIGHT}/bin/skare /data/mta4/Script/firedrills/firedrill_reminder.py
+0 10 * * 1 ${ENV_FLIGHT}/bin/skare /data/mta4/Script/firedrills/firedrill_reminder.py
 ```
 
 `firedrill_reminder.py` builds the notice email (see the example below) by reading the firedrill schedule from the running user's crontab (`crontab -l`), so the crontab is the only place the schedule is defined: change a time, the months, or comment out a line and the next notice follows. It sends one notice per drill day in the coming 7 days and nothing otherwise. Each script's list and email heading come from the `FIREDRILLS` table in the script; scripts not in that table (e.g. `firedrill_cfa_mtadude.pl`) are not announced. Cron fields must be numeric (no `jan`/`fri` names or `@` keywords).
