@@ -11,7 +11,7 @@ The IPA server and distribution lists are hosted by the OCC and are copies of th
 The FST team (fst@ipa.harvard.edu) and/or Mark Zytkovicz (markz@ipa.cfa.harvard.edu) are responsible for maintaining the email lists.
 Additionally, the ARLMNS team (David Jones, Jason Araujo, and ken Kohls) should be make aware of our test of the alert schedule. The ARLMNS team previously handled the test emails to the `occ_red_alert@ipa.harvard.edu` list, but this is now handled by MTA.
 
-Standard procedure is to run all fire drills (except for ace alert and mtadude) on the first Friday every month every two months starting in January, so January, March, May, ect. This can be adjusted to different times and different distributions of interests as need arises.
+Standard procedure is to run all fire drills (except for ace alert and mtadude) on the first Friday every month every two months starting in February, so February, April, June, ect. This can be adjusted to different times and different distributions of interests as need arises.
 
 Periodically, we may run the `firedrill_cfa_ace.pl` script to test distribution for the ACE alert list, but this is less frequent.
 
@@ -23,16 +23,27 @@ Typically alerts are tested at the start of the workday on a Friday. The firedri
 
 ```
 # Crontab for mta@boba-v
+
+# Crontab Environment Variables
+ENV_FLIGHT=/proj/sot/ska3/flight
+
 #: Firedrills (The first Friday of the month every two months)
-15 9 1-7 */2 * [ "$(date +\%u)" -eq 5 ] && /data/mta4/Script/firedrills/firedrill_cfa_red.pl
-20 9 1-7 */2 * [ "$(date +\%u)" -eq 5 ] && /data/mta4/Script/firedrills/firedrill_cfa_yellow.pl
-25 9 1-7 */2 * [ "$(date +\%u)" -eq 5 ] && /data/mta4/Script/firedrills/firedrill_cfa_safemode.pl
-30 9 1-7 */2 * [ "$(date +\%u)" -eq 5 ] && /data/mta4/Script/firedrills/firedrill_ipa_red.pl
-35 9 1-7 */2 * [ "$(date +\%u)" -eq 5 ] && /data/mta4/Script/firedrills/firedrill_ipa_yellow.pl
-40 9 1-7 */2 * [ "$(date +\%u)" -eq 5 ] && /data/mta4/Script/firedrills/firedrill_ipa_safemode.pl
-45 9 1-7 */2 * [ "$(date +\%u)" -eq 5 ] && /data/mta4/Script/firedrills/firedrill_ipa_occ_red.pl
-50 9 1-7 */2 * [ "$(date +\%u)" -eq 5 ] && /data/mta4/Script/firedrills/firedrill_cfa_replan_alerts.pl
+#: Firedrills (The first Friday of the month every two months)
+15 9 1-7 2,4,6,8,10,12 * [ "$(date +\%u)" -eq 5 ] && /data/mta4/Script/firedrills/firedrill_cfa_red.pl
+20 9 1-7 2,4,6,8,10,12 * [ "$(date +\%u)" -eq 5 ] && /data/mta4/Script/firedrills/firedrill_cfa_yellow.pl
+25 9 1-7 2,4,6,8,10,12 * [ "$(date +\%u)" -eq 5 ] && /data/mta4/Script/firedrills/firedrill_cfa_safemode.pl
+30 9 1-7 2,4,6,8,10,12 * [ "$(date +\%u)" -eq 5 ] && /data/mta4/Script/firedrills/firedrill_ipa_red.pl
+35 9 1-7 2,4,6,8,10,12 * [ "$(date +\%u)" -eq 5 ] && /data/mta4/Script/firedrills/firedrill_ipa_yellow.pl
+40 9 1-7 2,4,6,8,10,12 * [ "$(date +\%u)" -eq 5 ] && /data/mta4/Script/firedrills/firedrill_ipa_safemode.pl
+45 9 1-7 2,4,6,8,10,12 * [ "$(date +\%u)" -eq 5 ] && /data/mta4/Script/firedrills/firedrill_ipa_occ_red.pl
+50 9 1-7 2,4,6,8,10,12 * [ "$(date +\%u)" -eq 5 ] && /data/mta4/Script/firedrills/firedrill_cfa_replan_alerts.pl
+#: Firedrill reminder to sot_yellow_alert (runs every Monday; the script only sends during a firedrill week)
+0 9 * * 1 ${ENV_FLIGHT}/bin/skare /data/mta4/Script/firedrills/firedrill_reminder.py
 ```
+
+`firedrill_reminder.py` builds the notice email (see the example below) by reading the firedrill schedule from the running user's crontab (`crontab -l`), so the crontab is the only place the schedule is defined: change a time, the months, or comment out a line and the next notice follows. It sends one notice per drill day in the coming 7 days and nothing otherwise. Each script's list and email heading come from the `FIREDRILLS` table in the script; scripts not in that table (e.g. `firedrill_cfa_mtadude.pl`) are not announced. Cron fields must be numeric (no `jan`/`fri` names or `@` keywords).
+
+Preview with `--dry-run --date YYYY-MM-DD`; test a schedule without installing it with `--crontab FILE`; send a test to yourself with `--force --to you@cfa.harvard.edu`.
 
 ### Inform sot_yellow_alert of Test
 
